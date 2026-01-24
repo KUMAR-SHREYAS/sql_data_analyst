@@ -105,8 +105,143 @@ and streamed_on_Youtube <> 0
 -- -----------------------------
 -- Data Analysis - Hard Category 
 -- -----------------------------
+-- 1. 
+-- 2. 
+-- 3. Use a WITH clause to calculate the difference between the highest and lowest energy values for tracks in each album.
+-- WITH cte
+-- AS
+-- (SELECT 
+-- 	album,
+-- 	MAX(energy) as highest_energy,
+-- 	MIN(energy) as lowest_energery
+-- FROM spotify
+-- GROUP BY 1
+-- )
+-- SELECT 
+-- 	album,
+-- 	highest_energy - lowest_energery as energy_diff
+-- FROM cte
+-- ORDER BY 2 DESC
 
--- Q11 
+-- 4. 
+-- 5. Calculate the cumulative sum of likes for tracks ordered by the number of views, using window functions.
+
+-- Q11 Find the top 3 most-viewed tracks for each artist using window functions. 
+
+select * from(
+select
+ 	artist,
+	 track,
+	 sum(views) as total_views,
+	 dense_rank() over (partition by artist order by sum(views) desc) as rank
+from spotify
+group by artist, track
+) as ranking_table
+where rank<=3
+
+-- Q12 Write a query to find tracks where the liveness score is above the average.
+
+
+-- Approach 1
+
+
+-- select track, liveness from (
+-- select 
+-- 	track,
+-- 	liveness,
+-- 	case 
+-- 		when liveness > avg(liveness) over() then 1
+-- 		else 0
+-- 	end as comparison
+-- from spotify
+-- ) as answer 
+-- where comparison = 1
+-- order by  liveness desc
+
+
+-- Approach 2
+
+
+-- select track,liveness
+-- from (
+-- select 
+-- 	track,
+-- 	liveness,
+-- 	avg(liveness) over () as global_avg
+-- from spotify
+-- ) as answer 
+-- where liveness > global_avg
+-- order by liveness desc
+
+
+
+-- Approach 3
+
+select track, liveness
+from spotify
+where liveness > (select avg(liveness) from spotify)
+order by liveness desc
+
+
+-- Q13 Use a WITH clause to calculate the difference between the highest and lowest energy values for tracks in each album.
+with cte 
+as (
+select 
+	album,
+	max(energy) as max_energy,
+	min(energy) as min_energy
+from spotify
+group by album -- for each album find max - min of track energy level
+) 
+select 
+	album,
+	max_energy - min_energy as energy_diff
+from cte
+order by 2 desc
+
+-- Q14 Find tracks where the energy-to-liveness ratio is greater than 1.2.
+
+
+select * 
+from (
+select 
+	track,
+	energy,
+	liveness,
+	energy/liveness as ratio
+from spotify
+) as sub_q
+where ratio >1.2
+order by ratio desc
+
+
+
+-- Q15 Calculate the cumulative sum of likes for tracks ordered by the number of views, using window functions.
+
+select
+	track,
+	views,
+	likes,
+	sum(likes) over (order by views desc) as cumulative_likes
+from spotify
+order by views desc
+
+
+-- Query Optimization
+
+explain analyze --before :- et- 14.765ms , pt- 0.287ms
+--after query optim :- et - 0.332ms pt, 0.433ms
+select 
+	artist,
+	track,
+	views
+from spotify
+where artist = 'Gorillaz'
+	and 
+	most_played_on = 'Youtube'
+order by stream desc limit 25
+
+create index artist_index on spotify(artist)
 
 
 

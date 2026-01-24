@@ -1,14 +1,40 @@
-# Spotify Advanced SQL Project and Query Optimization P-6
-Project Category: Advanced
-[Click Here to get Dataset](https://www.kaggle.com/datasets/sanjanchaudhari/spotify-dataset)
+# Spotify Advanced SQL Project and Query Optimization
 
-![Spotify Logo](https://github.com/najirh/najirh-Spotify-Data-Analysis-using-SQL/blob/main/spotify_logo.jpg)
+**Project Category:** Advanced
 
 ## Overview
-This project involves analyzing a Spotify dataset with various attributes about tracks, albums, and artists using **SQL**. It covers an end-to-end process of normalizing a denormalized dataset, performing SQL queries of varying complexity (easy, medium, and advanced), and optimizing query performance. The primary goals of the project are to practice advanced SQL skills and generate valuable insights from the dataset.
+This project demonstrates advanced SQL skills by analyzing a Spotify dataset. It includes creating a database table, performing exploratory data analysis (EDA), and executing queries of varying complexity (easy, medium, and advanced). The goal is to extract valuable insights from music streaming data, such as track popularity, artist performance, and audio features.
+
+The project covers:
+- Database schema design
+- Data cleaning and validation
+- Aggregations, joins, subqueries, and window functions
+- Query optimization techniques
+
+## Dataset
+The dataset used in this project is sourced from [Kaggle: Spotify Dataset](https://www.kaggle.com/datasets/sanjanchaudhari/spotify-dataset). It contains information about tracks, albums, artists, and various audio features.
+
+### Table Schema
+The main table `spotify` includes the following columns:
+- `artist`: The performer of the track (VARCHAR(255))
+- `track`: The name of the song (VARCHAR(255))
+- `album`: The album to which the track belongs (VARCHAR(255))
+- `album_type`: Type of album (e.g., single, album) (VARCHAR(50))
+- `danceability`, `energy`, `loudness`, `speechiness`, `acousticness`, `instrumentalness`, `liveness`, `valence`: Audio features (FLOAT)
+- `tempo`: Tempo in BPM (FLOAT)
+- `duration_min`: Duration in minutes (FLOAT)
+- `title`: Alternative title (VARCHAR(255))
+- `channel`: Associated channel (VARCHAR(255))
+- `views`: Number of views (FLOAT)
+- `likes`: Number of likes (BIGINT)
+- `comments`: Number of comments (BIGINT)
+- `licensed`: Whether the track is licensed (BOOLEAN)
+- `official_video`: Whether there's an official video (BOOLEAN)
+- `stream`: Number of streams (BIGINT)
+- `energy_liveness`: Combined metric (FLOAT)
+- `most_played_on`: Platform where most played (VARCHAR(50))
 
 ```sql
--- create table
 DROP TABLE IF EXISTS spotify;
 CREATE TABLE spotify (
     artist VARCHAR(255),
@@ -37,141 +63,273 @@ CREATE TABLE spotify (
     most_played_on VARCHAR(50)
 );
 ```
-## Project Steps
 
-### 1. Data Exploration
-Before diving into SQL, it’s important to understand the dataset thoroughly. The dataset contains attributes such as:
-- `Artist`: The performer of the track.
-- `Track`: The name of the song.
-- `Album`: The album to which the track belongs.
-- `Album_type`: The type of album (e.g., single or album).
-- Various metrics such as `danceability`, `energy`, `loudness`, `tempo`, and more.
+## Setup Instructions
+1. **Download the Dataset**: Obtain the CSV file from the Kaggle link above.
+2. **Database Setup**: Use a SQL database like PostgreSQL, MySQL, or SQLite.
+3. **Create the Table**: Run the `CREATE TABLE` statement from `spotify_sql_proj.sql`.
+4. **Import Data**: Load the dataset into the `spotify` table.
+5. **Run Queries**: Execute the SQL queries provided in `spotify_sql_proj.sql`.
 
-### 4. Querying the Data
-After the data is inserted, various SQL queries can be written to explore and analyze the data. Queries are categorized into **easy**, **medium**, and **advanced** levels to help progressively develop SQL proficiency.
+### Prerequisites
+- A SQL database management system (e.g., PostgreSQL)
+- SQL client or IDE (e.g., pgAdmin, DBeaver)
+- Basic knowledge of SQL
 
-#### Easy Queries
-- Simple data retrieval, filtering, and basic aggregations.
-  
-#### Medium Queries
-- More complex queries involving grouping, aggregation functions, and joins.
-  
-#### Advanced Queries
-- Nested subqueries, window functions, CTEs, and performance optimization.
+## Exploratory Data Analysis (EDA)
+The project starts with EDA to understand the data:
+- Total number of records
+- Distinct artists and albums
+- Album types
+- Duration statistics (max, min, handling invalid data)
+- Channels and platforms
 
-### 5. Query Optimization
-In advanced stages, the focus shifts to improving query performance. Some optimization strategies include:
-- **Indexing**: Adding indexes on frequently queried columns.
-- **Query Execution Plan**: Using `EXPLAIN ANALYZE` to review and refine query performance.
-  
----
+Data cleaning includes removing tracks with zero duration.
 
-## 15 Practice Questions
-
-### Easy Level
-1. Retrieve the names of all tracks that have more than 1 billion streams.
-2. List all albums along with their respective artists.
-3. Get the total number of comments for tracks where `licensed = TRUE`.
-4. Find all tracks that belong to the album type `single`.
-5. Count the total number of tracks by each artist.
-
-### Medium Level
-1. Calculate the average danceability of tracks in each album.
-2. Find the top 5 tracks with the highest energy values.
-3. List all tracks along with their views and likes where `official_video = TRUE`.
-4. For each album, calculate the total views of all associated tracks.
-5. Retrieve the track names that have been streamed on Spotify more than YouTube.
-
-### Advanced Level
-1. Find the top 3 most-viewed tracks for each artist using window functions.
-2. Write a query to find tracks where the liveness score is above the average.
-3. **Use a `WITH` clause to calculate the difference between the highest and lowest energy values for tracks in each album.**
+### EDA Queries
 ```sql
-WITH cte
-AS
-(SELECT 
-	album,
-	MAX(energy) as highest_energy,
-	MIN(energy) as lowest_energery
-FROM spotify
-GROUP BY 1
-)
-SELECT 
-	album,
-	highest_energy - lowest_energery as energy_diff
-FROM cte
-ORDER BY 2 DESC
+-- Total number of records
+SELECT COUNT(*) FROM spotify;
+
+-- Distinct artists
+SELECT COUNT(DISTINCT artist) FROM spotify;
+
+-- Distinct albums
+SELECT COUNT(DISTINCT album) FROM spotify;
+
+-- Album types
+SELECT DISTINCT album_type FROM spotify;
+
+-- Maximum duration
+SELECT MAX(duration_min) FROM spotify;
+
+-- Minimum duration
+SELECT MIN(duration_min) FROM spotify;
+
+-- Tracks with zero duration (before deletion)
+SELECT track, album, artist FROM spotify 
+WHERE duration_min = 0.0;
+
+-- Delete invalid records
+DELETE FROM spotify
+WHERE duration_min = 0.0;
+
+-- Verify deletion
+SELECT track, album, artist FROM spotify 
+WHERE duration_min = 0.0;
+
+-- Distinct channels
+SELECT DISTINCT channel FROM spotify;
+
+-- Distinct platforms
+SELECT DISTINCT most_played_on FROM spotify;
 ```
+
+## Data Analysis Queries
+Queries are categorized by difficulty level.
+
+### Easy Category
+1. Retrieve tracks with more than 1 billion streams.
+   ```sql
+   SELECT track FROM spotify WHERE stream > 1000000000;
+   ```
+
+2. List all albums with their artists.
+   ```sql
+   SELECT DISTINCT album, artist FROM spotify ORDER BY 1;
+   ```
+
+3. Total comments for licensed tracks.
+   ```sql
+   SELECT SUM(comments) AS total_comments FROM spotify WHERE licensed = TRUE;
+   ```
+
+4. Tracks from single-type albums.
+   ```sql
+   SELECT track FROM spotify WHERE album_type = 'single';
+   ```
+
+5. Number of tracks per artist.
+   ```sql
+   SELECT artist, COUNT(DISTINCT track) AS total_no_songs FROM spotify GROUP BY artist;
+   ```
+
+### Medium Category
+1. Average danceability per album.
+   ```sql
+   SELECT album, AVG(danceability) AS average_danceability FROM spotify GROUP BY album ORDER BY average_danceability DESC;
+   ```
+
+2. Top 5 tracks by energy.
+   ```sql
+   SELECT track, energy_liveness FROM spotify ORDER BY energy_liveness DESC LIMIT 5;
+   ```
+
+3. Views and likes for official videos.
+   ```sql
+   SELECT track, SUM(views) AS total_views, SUM(likes) AS total_likes FROM spotify WHERE official_video = TRUE GROUP BY 1 ORDER BY 2 DESC;
+   ```
+
+4. Total views per album.
+   ```sql
+   SELECT album, track, SUM(views) AS total_views FROM spotify GROUP BY album, track ORDER BY SUM(views) DESC;
+   ```
+
+5. Tracks streamed more on Spotify than YouTube.
+   ```sql
+   SELECT * FROM (
+   SELECT
+       track, 
+       COALESCE(SUM(CASE WHEN most_played_on = 'Youtube' THEN stream END), 0) AS streamed_on_Youtube,
+       COALESCE(SUM(CASE WHEN most_played_on = 'Spotify' THEN stream END), 0) AS streamed_on_Spotify
+   FROM spotify
+   GROUP BY track
+   ) AS subq1
+   WHERE streamed_on_Spotify > streamed_on_Youtube
+   AND streamed_on_Youtube <> 0;
+   ```
+
+### Advanced Category
+1. Top 3 most-viewed tracks per artist using window functions.
+   ```sql
+   SELECT * FROM (
+   SELECT
+       artist,
+       track,
+       SUM(views) AS total_views,
+       DENSE_RANK() OVER (PARTITION BY artist ORDER BY SUM(views) DESC) AS rank
+   FROM spotify
+   GROUP BY artist, track
+   ) AS ranking_table
+   WHERE rank <= 3;
+   ```
+
+2. Tracks with liveness above average (multiple approaches).
    
-5. Find tracks where the energy-to-liveness ratio is greater than 1.2.
-6. Calculate the cumulative sum of likes for tracks ordered by the number of views, using window functions.
+   **Approach 1:**
+   ```sql
+   SELECT track, liveness FROM (
+   SELECT 
+       track,
+       liveness,
+       CASE 
+           WHEN liveness > AVG(liveness) OVER() THEN 1
+           ELSE 0
+       END AS comparison
+   FROM spotify
+   ) AS answer 
+   WHERE comparison = 1
+   ORDER BY liveness DESC;
+   ```
+   
+   **Approach 2:**
+   ```sql
+   SELECT track, liveness
+   FROM (
+   SELECT 
+       track,
+       liveness,
+       AVG(liveness) OVER () AS global_avg
+   FROM spotify
+   ) AS answer 
+   WHERE liveness > global_avg
+   ORDER BY liveness DESC;
+   ```
+   
+   **Approach 3:**
+   ```sql
+   SELECT track, liveness
+   FROM spotify
+   WHERE liveness > (SELECT AVG(liveness) FROM spotify)
+   ORDER BY liveness DESC;
+   ```
 
+3. Energy difference per album using CTE.
+   ```sql
+   WITH cte AS (
+   SELECT 
+       album,
+       MAX(energy) AS max_energy,
+       MIN(energy) AS min_energy
+   FROM spotify
+   GROUP BY album
+   ) 
+   SELECT 
+       album,
+       max_energy - min_energy AS energy_diff
+   FROM cte
+   ORDER BY 2 DESC;
+   ```
 
-Here’s an updated section for your **Spotify Advanced SQL Project and Query Optimization** README, focusing on the query optimization task you performed. You can include the specific screenshots and graphs as described.
+4. Find tracks where the energy-to-liveness ratio is greater than 1.2.
+   ```sql
+   select * 
+    from (
+    select 
+    	track,
+    	energy,
+    	liveness,
+    	energy/liveness as ratio
+    from spotify
+    ) as sub_q
+    where ratio >1.2
+    order by ratio desc
 
----
+   ```
 
-## Query Optimization Technique 
+5. Calculate the cumulative sum of likes for tracks ordered by the number of views, using window functions.
+   ```sql
+    select
+    	track,
+    	views,
+    	likes,
+    	sum(likes) over (order by views desc) as cumulative_likes
+    from spotify
+    order by views desc
+   ```
 
-To improve query performance, we carried out the following optimization process:
+## Query Optimization
+For performance:
+- Use indexes on key columns (e.g., `artist`, `album`).
+- Analyze query execution plans with `EXPLAIN`.
+- Optimize aggregations and joins.
 
-- **Initial Query Performance Analysis Using `EXPLAIN`**
-    - We began by analyzing the performance of a query using the `EXPLAIN` function.
-    - The query retrieved tracks based on the `artist` column, and the performance metrics were as follows:
-        - Execution time (E.T.): **7 ms**
-        - Planning time (P.T.): **0.17 ms**
-    - Below is the **screenshot** of the `EXPLAIN` result before optimization:
-      ![EXPLAIN Before Index](https://github.com/najirh/najirh-Spotify-Data-Analysis-using-SQL/blob/main/spotify_explain_before_index.png)
+### Query Optimization Code
+```sql
+-- Query Optimization
 
-- **Index Creation on the `artist` Column**
-    - To optimize the query performance, we created an index on the `artist` column. This ensures faster retrieval of rows where the artist is queried.
-    - **SQL command** for creating the index:
-      ```sql
-      CREATE INDEX idx_artist ON spotify_tracks(artist);
-      ```
+-- Before index: et- 14.765ms, pt- 0.287ms
+EXPLAIN ANALYZE
+SELECT 
+    artist,
+    track,
+    views
+FROM spotify
+WHERE artist = 'Gorillaz'
+    AND most_played_on = 'Youtube'
+ORDER BY stream DESC LIMIT 25;
 
-- **Performance Analysis After Index Creation**
-    - After creating the index, we ran the same query again and observed significant improvements in performance:
-        - Execution time (E.T.): **0.153 ms**
-        - Planning time (P.T.): **0.152 ms**
-    - Below is the **screenshot** of the `EXPLAIN` result after index creation:
-      ![EXPLAIN After Index](https://github.com/najirh/najirh-Spotify-Data-Analysis-using-SQL/blob/main/spotify_explain_after_index.png)
+-- Create index
+CREATE INDEX artist_index ON spotify(artist);
 
-- **Graphical Performance Comparison**
-    - A graph illustrating the comparison between the initial query execution time and the optimized query execution time after index creation.
-    - **Graph view** shows the significant drop in both execution and planning times:
-      ![Performance Graph](https://github.com/najirh/najirh-Spotify-Data-Analysis-using-SQL/blob/main/spotify_graphical%20view%203.png)
-      ![Performance Graph](https://github.com/najirh/najirh-Spotify-Data-Analysis-using-SQL/blob/main/spotify_graphical%20view%202.png)
-      ![Performance Graph](https://github.com/najirh/najirh-Spotify-Data-Analysis-using-SQL/blob/main/spotify_graphical%20view%201.png)
+-- After index: et- 0.332ms, pt- 0.433ms
+EXPLAIN ANALYZE
+SELECT 
+    artist,
+    track,
+    views
+FROM spotify
+WHERE artist = 'Gorillaz'
+    AND most_played_on = 'Youtube'
+ORDER BY stream DESC LIMIT 25;
+```
 
-This optimization shows how indexing can drastically reduce query time, improving the overall performance of our database operations in the Spotify project.
----
-
-## Technology Stack
-- **Database**: PostgreSQL
-- **SQL Queries**: DDL, DML, Aggregations, Joins, Subqueries, Window Functions
-- **Tools**: pgAdmin 4 (or any SQL editor), PostgreSQL (via Homebrew, Docker, or direct installation)
-
-## How to Run the Project
-1. Install PostgreSQL and pgAdmin (if not already installed).
-2. Set up the database schema and tables using the provided normalization structure.
-3. Insert the sample data into the respective tables.
-4. Execute SQL queries to solve the listed problems.
-5. Explore query optimization techniques for large datasets.
-
----
-
-## Next Steps
-- **Visualize the Data**: Use a data visualization tool like **Tableau** or **Power BI** to create dashboards based on the query results.
-- **Expand Dataset**: Add more rows to the dataset for broader analysis and scalability testing.
-- **Advanced Querying**: Dive deeper into query optimization and explore the performance of SQL queries on larger datasets.
-
----
+## Usage
+- Clone this repository.
+- Set up your database.
+- Run the SQL file in your SQL client.
+- Modify queries as needed for further analysis.
 
 ## Contributing
-If you would like to contribute to this project, feel free to fork the repository, submit pull requests, or raise issues.
+Feel free to contribute by adding more queries or optimizations.
 
----
-
-## License
-This project is licensed under the MIT License.
